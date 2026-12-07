@@ -127,7 +127,7 @@ async function loadGames(){
   try{const c=JSON.parse(sessionStorage.getItem('portalFiles')||'null');if(c&&Date.now()-c.t<120000)files=c.f}catch(e){}
   if(!files&&ri){try{const r=await fetch(`https://api.github.com/repos/${ri.owner}/${ri.repo}/contents/`);if(r.ok){const d=await r.json();files=d.filter(x=>x.type==='file'&&/\.html?$/i.test(x.name)&&x.name.toLowerCase()!=='index.html').map(x=>x.name);try{sessionStorage.setItem('portalFiles',JSON.stringify({t:Date.now(),f:files}))}catch(e){}}}catch(e){}}
   if(!files)files=Object.keys(AJUSTES);
-  JUEGOS=files.map(f=>makeGame(f)).concat(OTROS.map(o=>Object.assign({},o)));render();
+  JUEGOS=OTROS.map(o=>Object.assign({},o)).concat(files.map(f=>makeGame(f)));render();
   await Promise.all(JUEGOS.map(async j=>{if(/^https?:/.test(j.archivo)||AJUSTES[j.archivo]&&AJUSTES[j.archivo].nombre)return;try{const t=await (await fetch(j.archivo)).text();const m=t.match(/<title>([^<]{1,60})<\/title>/i);if(m)Object.assign(j,makeGame(j.archivo,m[1]))}catch(e){}}));
   tipos=['Todos','⭐ Favoritos',...new Set(JUEGOS.map(j=>j.tipo||'Otros'))];render();
 }
