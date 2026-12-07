@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis Juegos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<!--
+  ============================================================
+  ESTA PÁGINA AÑADE LOS JUEGOS SOLA.
+  Para subir un juego nuevo:
+    1. En GitHub, en tu repositorio, pulsa  Add file -> Create new file
+    2. Ponle un nombre que acabe en .html  (por ejemplo: carreras.html)
+    3. Pega el código del juego y pulsa  Commit changes
+  En 1 o 2 minutos el juego sale solo en la página.
+  (Si prefieres, también puedes usar  Add file -> Upload files.)
+  ============================================================
+-->
+<style>
+:root{--bg:#1a1446;--ink:#fff;--yel:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo 2',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(circle at 10% 10%,#ff4fa3 0,transparent 35%),radial-gradient(circle at 90% 20%,#2ec4ff 0,transparent 35%),
+  radial-gradient(circle at 50% 100%,#7c4dff 0,transparent 45%),#1a1446;opacity:.9}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{padding:22px max(4vw,14px) 8px;text-align:center}
+h1{margin:0;font-size:clamp(40px,11vw,76px);line-height:1;font-weight:800;letter-spacing:1px;
+  background:linear-gradient(90deg,#ffd23f,#ff7b54,#ff4fa3,#2ec4ff,#7cf29a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #0006)}
+.sub{margin:4px 0 0;font-size:17px;opacity:.9}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:1100px;margin:14px auto 0;padding:0 max(4vw,14px)}
+#q{flex:1 1 220px;max-width:360px;height:46px;border-radius:23px;border:3px solid #fff3;background:#0004;color:#fff;font:600 16px 'Baloo 2',sans-serif;padding:0 18px;outline:none}
+#q:focus{border-color:var(--yel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{height:40px;border-radius:20px;border:0;padding:0 14px;background:#fff2;color:#fff;font:800 15px 'Baloo 2',sans-serif;cursor:pointer}
+.chip.on{background:var(--yel);color:#1a1446}
+main{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+h2{font-size:22px;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tile{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;display:block;
+  box-shadow:0 6px 0 #0005,0 10px 24px #0005;border:4px solid #fff;transition:transform .15s}
+.tile:hover,.tile:focus-visible{transform:scale(1.06) rotate(-1deg);outline:none}
+.tile .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(54px,16vw,78px)}
+.tile .art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,#fff6,transparent 45%)}
+.tile .art span{filter:drop-shadow(0 6px 0 #0004);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.tile .name{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 8px;text-align:center;font-weight:800;font-size:17px;line-height:1.05;
+  background:linear-gradient(transparent,#000b);text-shadow:0 2px 0 #0008}
+.tile .tag{position:absolute;top:8px;left:8px;background:#e53935;font-size:12px;font-weight:800;padding:1px 8px;border-radius:10px;border:2px solid #fff}
+.tile .fav{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:#0005;color:#fff;font-size:18px;cursor:pointer}
+.tile .fav.on{background:var(--yel)}
+.tile.soon{border-style:dashed;border-color:#fff8;box-shadow:none;pointer-events:none}
+.tile.soon .art{background:#ffffff12!important;font-size:44px;opacity:.6}
+.empty{opacity:.8;text-align:center;padding:30px 0}
+footer{text-align:center;opacity:.7;font-size:14px;padding:0 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Mis Juegos</h1>
+  <p class="sub">¡Elige un juego y a jugar! 🎮</p>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="🔍 Buscar juego…" aria-label="Buscar juego">
+  <div class="chips" id="chips"></div>
+</div>
+<main>
+  <section id="recentSec" hidden><h2>🕹️ Jugados hace poco</h2><div class="grid" id="recent"></div></section>
+  <section><h2 id="allh">⭐ Todos los juegos</h2><div class="grid" id="all"></div><p class="empty" id="empty" hidden>No hay ningún juego con ese nombre.</p></section>
+</main>
+<footer>
+  <p><button class="chip" id="sharebtn">🔗 Copiar enlace</button> <button class="chip" id="howbtn">➕ ¿Cómo subo un juego?</button></p>
+  <input id="shareurl" hidden readonly style="width:min(90vw,420px);height:40px;border-radius:12px;border:0;padding:0 10px;font:600 15px 'Baloo 2',sans-serif">
+  <div id="how" hidden style="max-width:520px;margin:10px auto;text-align:left;background:#0005;border-radius:16px;padding:14px 18px;font-size:16px;line-height:1.4">
+    <b>Para subir un juego nuevo:</b>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>Abre tu repositorio en GitHub (desde el navegador).</li>
+      <li>Pulsa <b>Add file → Create new file</b>.</li>
+      <li>Ponle un nombre que acabe en <b>.html</b>, por ejemplo <b>carreras.html</b>.</li>
+      <li>Pega el código del juego y pulsa <b>Commit changes</b>.</li>
+      <li>¡Listo! En 1 o 2 minutos sale solo aquí.</li>
+    </ol>
+  </div>
+  <p>Hecho con mucho cariño 💛 por zhengxinyi1205</p>
+</footer>
+
+<script>
+{
+/* ======= EL NOMBRE DE TU PÁGINA ======= */
+const NOMBRE_PAGINA='Juegos de zhengxinyi1205';
+const USUARIO='zhengxinyi1205';
+
+/* Los juegos salen solos. Aquí solo puedes cambiarles el dibujo, los colores o el tipo si quieres.
+   Pon el nombre del archivo y lo que quieras cambiar. */
+const AJUSTES={
+  'index1.html':{nombre:'Súper Limpieza',emoji:'🧽',color1:'#2ec4ff',color2:'#0b5fd6',tipo:'Aventura',nuevo:true},
+};
+
+/* Juegos que están en OTROS repositorios tuyos (pon el enlace completo) */
+const OTROS=[
+  {nombre:'Speed Rush',archivo:'https://zhengxinyi1205.github.io/speed-rush/',emoji:'🏎️',color1:'#ff7b54',color2:'#d62828',tipo:'Carreras',nuevo:true},
+];
+
+/* Huecos de "Próximamente" para que la página se vea llena (pon 0 si no los quieres) */
+const PROXIMAMENTE=3;
+
+/* ======= a partir de aquí no hace falta tocar nada ======= */
+const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.title=NOMBRE_PAGINA;$('title').textContent=NOMBRE_PAGINA;
+let favs=[],recent=[];try{favs=JSON.parse(localStorage.getItem('portalFavs')||'[]');recent=JSON.parse(localStorage.getItem('portalRecent')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('portalFavs',JSON.stringify(favs));localStorage.setItem('portalRecent',JSON.stringify(recent))}catch(e){}};
+let tipo='Todos',JUEGOS=[],tipos=['Todos','⭐ Favoritos'];
+const PAL=[['#ff7b54','#d62828'],['#2ec4ff','#0b5fd6'],['#7cf29a','#1b9e4b'],['#ffd23f','#f57c00'],['#ff4fa3','#9c27b0'],['#b388ff','#5e35b1'],['#4dd0e1','#00838f'],['#ff8a65','#6d4c41']];
+const KW=[[/carrer|coche|auto|moto|race/,'🏎️','Carreras'],[/puzl|puzz|baldas|ordena|memo/,'🧩','Puzle'],[/limp|clean|fregona|robot/,'🧽','Aventura'],[/futbol|fútbol|balon|gol|basket|deport/,'⚽','Deportes'],[/zombi|monstr|miedo|terror/,'🧟','Miedo'],[/salt|jump|plataf/,'🦘','Plataformas'],[/dispar|shoot|nave|espaci/,'🚀','Acción'],[/cocin|comid|pizza|tarta/,'🍕','Cocina'],[/animal|perro|gato|mascota/,'🐶','Animales'],[/pint|dibuj|color/,'🎨','Arte'],[/music|piano|canci/,'🎵','Música'],[/quiz|pregunt|trivia/,'❓','Preguntas']];
+const hash=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const pretty=f=>{const n=f.replace(/\.html?$/i,'').replace(/[-_]+/g,' ').trim();return n.charAt(0).toUpperCase()+n.slice(1)};
+function makeGame(archivo,titulo){const nombre=(titulo&&titulo.trim())||pretty(archivo),low=(nombre+' '+archivo).toLowerCase(),k=KW.find(x=>x[0].test(low)),p=PAL[hash(archivo)%PAL.length];
+  return Object.assign({nombre,archivo,emoji:k?k[1]:['🎮','🕹️','👾','⭐','🎲','🏆'][hash(archivo)%6],color1:p[0],color2:p[1],tipo:k?k[2]:'Otros'},AJUSTES[archivo]||{})}
+function repoInfo(){const h=location.hostname,parts=location.pathname.split('/').filter(Boolean);
+  if(!h.endsWith('.github.io'))return null;const owner=h.split('.')[0];const userSite=!parts.length||parts[0].endsWith('.html');
+  return{owner,repo:userSite?h:parts[0],base:userSite?'/':'/'+parts[0]+'/'}}
+async function loadGames(){
+  const ri=repoInfo();let files=null;
+  try{const c=JSON.parse(sessionStorage.getItem('portalFiles')||'null');if(c&&Date.now()-c.t<120000)files=c.f}catch(e){}
+  if(!files&&ri){try{const r=await fetch(`https://api.github.com/repos/${ri.owner}/${ri.repo}/contents/`);if(r.ok){const d=await r.json();files=d.filter(x=>x.type==='file'&&/\.html?$/i.test(x.name)&&x.name.toLowerCase()!=='index.html').map(x=>x.name);try{sessionStorage.setItem('portalFiles',JSON.stringify({t:Date.now(),f:files}))}catch(e){}}}catch(e){}}
+  if(!files)files=Object.keys(AJUSTES);
+  JUEGOS=files.map(f=>makeGame(f)).concat(OTROS.map(o=>Object.assign({},o)));render();
+  await Promise.all(JUEGOS.map(async j=>{if(/^https?:/.test(j.archivo)||AJUSTES[j.archivo]&&AJUSTES[j.archivo].nombre)return;try{const t=await (await fetch(j.archivo)).text();const m=t.match(/<title>([^<]{1,60})<\/title>/i);if(m)Object.assign(j,makeGame(j.archivo,m[1]))}catch(e){}}));
+  tipos=['Todos','⭐ Favoritos',...new Set(JUEGOS.map(j=>j.tipo||'Otros'))];render();
+}
+function chips(){$('chips').innerHTML=tipos.map(t=>`<button class="chip ${t===tipo?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
+function tile(j){const fav=favs.includes(j.archivo);
+  return `<a class="tile" href="${esc(j.archivo)}" data-f="${esc(j.archivo)}"><div class="art" style="background:linear-gradient(135deg,${esc(j.color1||'#7c4dff')},${esc(j.color2||'#3d1e9e')})"><span>${esc(j.emoji||'🎮')}</span></div>
+  ${j.nuevo?'<span class="tag">NUEVO</span>':''}<button class="fav ${fav?'on':''}" data-fav="${esc(j.archivo)}" aria-label="Favorito">${fav?'★':'☆'}</button><span class="name">${esc(j.nombre)}</span></a>`}
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  let list=JUEGOS.filter(j=>j.nombre.toLowerCase().includes(q));
+  if(tipo==='⭐ Favoritos')list=list.filter(j=>favs.includes(j.archivo));else if(tipo!=='Todos')list=list.filter(j=>(j.tipo||'Otros')===tipo);
+  const soon=!q&&tipo==='Todos'?Array.from({length:PROXIMAMENTE},()=>'<div class="tile soon"><div class="art"><span>❓</span></div><span class="name">Próximamente</span></div>').join(''):'';
+  $('all').innerHTML=list.map(tile).join('')+soon;$('empty').hidden=list.length>0||!!soon;
+  const rec=recent.map(a=>JUEGOS.find(j=>j.archivo===a)).filter(Boolean).slice(0,6);
+  $('recentSec').hidden=!rec.length||!!q||tipo!=='Todos';$('recent').innerHTML=rec.map(tile).join('');
+  chips();
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-t]');if(c){tipo=c.dataset.t;render();return}
+  const f=e.target.closest('[data-fav]');if(f){e.preventDefault();const a=f.dataset.fav;favs=favs.includes(a)?favs.filter(x=>x!==a):[...favs,a];save();render();return}
+  const t=e.target.closest('a.tile');if(t){const a=t.dataset.f;recent=[a,...recent.filter(x=>x!==a)].slice(0,12);save()}
+});
+$('q').addEventListener('input',render);
+render();loadGames();
+$('howbtn').onclick=()=>$('how').hidden=!$('how').hidden;
+$('sharebtn').onclick=async()=>{const u=location.href.split('#')[0].split('?')[0];try{await navigator.clipboard.writeText(u);$('sharebtn').textContent='✅ ¡Enlace copiado!'}catch(e){$('shareurl').hidden=false;$('shareurl').value=u;$('shareurl').select()}setTimeout(()=>$('sharebtn').textContent='🔗 Copiar enlace',2000)};
+}
+</script>
+</body>
+</html>
